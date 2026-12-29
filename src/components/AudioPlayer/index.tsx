@@ -65,7 +65,9 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
     soltar();
   };
 
-  // Al cambiar `src` o desmontar: si sonaba, se detiene y se libera la referencia.
+  // Al cambiar `src` (también de o hacia vacío) o desmontar: reinicio de verdad. Se invalida
+  // el intento en curso, se pausa si sonaba, se libera la referencia y se borran el estado
+  // y el error, para que volver a un `src` anterior no reviva nada.
   React.useEffect(() => {
     const instancia = yo.current;
     // React suelta la referencia antes de correr la limpieza: hay que guardar el elemento ya.
@@ -73,9 +75,20 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
     return () => {
       instancia.intento++;
       if (instancia.activo) audio?.pause();
+      instancia.activo = false;
       if (sonando === instancia) sonando = null;
+      setReproduciendo(null);
+      setFallo(null);
     };
   }, [src]);
+
+  // Pausa, fin o error que llegan del propio elemento (medios, teclas del sistema, otra
+  // pestaña…): invalidan el intento pendiente.
+  const parar = () => {
+    yo.current.intento++;
+    setReproduciendo(null);
+    soltar();
+  };
 
   const fallar = () => {
     yo.current.intento++;
@@ -97,11 +110,16 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
     setFallo(null);
     setReproduciendo(src);
     const miIntento = ++yo.current.intento;
-    onPlay?.();
-    Promise.resolve(audio.play()).catch(() => {
-      // Un rechazo tardío de un intento ya cancelado (pausa, otro `src`) no cuenta.
-      if (yo.current.intento === miIntento) fallar();
-    });
+    // Un intento ya cancelado (pausa, otro `src`) ignora su resolución o rechazo tardíos.
+    // `onPlay` es un inicio efectivo: sólo cuando `play()` se cumple y el intento sigue vigente.
+    Promise.resolve(audio.play()).then(
+      () => {
+        if (yo.current.intento === miIntento) onPlay?.();
+      },
+      () => {
+        if (yo.current.intento === miIntento) fallar();
+      },
+    );
   };
 
   return (
@@ -126,13 +144,12 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
           ref={audioRef}
           src={src}
           preload="none"
-          onEnded={() => {
-            setReproduciendo(null);
-            soltar();
-          }}
-          onPause={() => {
-            setReproduciendo(null);
-            soltar();
+          onEnded={parar}
+          onPause={(e) => {
+            // Un `pause` atrasado de una reproducción anterior llega con el audio ya sonando
+            // otra vez: no es de este intento y no se toca el estado.
+            if (!e.currentTarget.paused) return;
+            parar();
           }}
           onError={fallar}
         />

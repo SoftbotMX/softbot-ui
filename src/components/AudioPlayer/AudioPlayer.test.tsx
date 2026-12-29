@@ -6,11 +6,26 @@ import { AudioPlayer } from "../index";
 const play = vi.fn<() => Promise<void>>();
 const pause = vi.fn();
 
+// jsdom no reproduce nada ni emite eventos de medios: el mock lleva `paused` al día y los
+// eventos (`pause`, `ended`, `error`) los lanza cada prueba, cuando quiere, con `fireEvent`.
 beforeEach(() => {
-  play.mockReset().mockResolvedValue(undefined);
-  pause.mockReset();
+  play.mockReset().mockImplementation(function (this: HTMLMediaElement) {
+    estaPausado.set(this, false);
+    return Promise.resolve();
+  });
+  pause.mockReset().mockImplementation(function (this: HTMLMediaElement) {
+    estaPausado.set(this, true);
+  });
   HTMLMediaElement.prototype.play = play;
   HTMLMediaElement.prototype.pause = pause;
+});
+
+const estaPausado = new WeakMap<HTMLMediaElement, boolean>();
+Object.defineProperty(HTMLMediaElement.prototype, "paused", {
+  configurable: true,
+  get(this: HTMLMediaElement) {
+    return estaPausado.get(this) ?? true;
+  },
 });
 
 afterEach(cleanup);
@@ -182,5 +197,130 @@ describe("AudioPlayer", () => {
     const audio = container.querySelector("audio")!;
     expect(audio.hasAttribute("controls")).toBe(false);
     expect(audio.getAttribute("preload")).toBe("none");
+  });
+
+  describe("sincronía con el elemento", () => {
+    it("un pause atrasado de la reproducción anterior no borra la nueva ni suelta la referencia", async () => {
+      const { container } = render(<AudioPlayer src="/a.mp3" label="Uno" />);
+      render(<AudioPlayer src="/b.mp3" label="Dos" />);
+      const audio = container.querySelector("audio")!;
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir Uno$/));
+      });
+      await act(async () => {
+        fireEvent.click(boton(/^Pausar Uno$/));
+      });
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir Uno$/));
+      });
+      await act(async () => {
+        fireEvent.pause(audio); // el del primer arranque, llega tarde
+      });
+      expect(boton(/^Pausar Uno$/).getAttribute("aria-pressed")).toBe("true");
+      pause.mockClear();
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir Dos$/));
+      });
+      expect(pause).toHaveBeenCalledTimes(1);
+      expect(boton(/^Reproducir Uno$/)).toBeTruthy();
+    });
+
+    it("una pausa desde fuera deja el botón en Reproducir", async () => {
+      const { container } = render(<AudioPlayer src="/a.mp3" label="P" />);
+      const audio = container.querySelector("audio")!;
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir P$/));
+      });
+      await act(async () => {
+        audio.pause();
+        fireEvent.pause(audio);
+      });
+      expect(boton(/^Reproducir P$/).getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("un rechazo que llega después de que el usuario pausó no muestra error", async () => {
+      let rechazar: (e: Error) => void = () => undefined;
+      play.mockImplementationOnce(() => new Promise<void>((_, rej) => (rechazar = rej)));
+      const { container } = render(<AudioPlayer src="/a.mp3" label="P" />);
+      const audio = container.querySelector("audio")!;
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir P$/));
+      });
+      await act(async () => {
+        audio.pause();
+        fireEvent.pause(audio);
+      });
+      await act(async () => rechazar(new Error("interrumpido")));
+      expect(screen.getByRole("status").textContent).toBe("");
+    });
+
+    it("onPlay no se llama si play() rechaza", async () => {
+      play.mockRejectedValueOnce(new Error("bloqueado"));
+      const onPlay = vi.fn();
+      render(<AudioPlayer src="/a.mp3" label="P" onPlay={onPlay} />);
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir P$/));
+      });
+      expect(onPlay).not.toHaveBeenCalled();
+    });
+
+    it("onPlay no se llama si una pausa cancela el intento antes de que play() se cumpla", async () => {
+      let cumplir: () => void = () => undefined;
+      play.mockImplementationOnce(() => new Promise<void>((res) => (cumplir = res)));
+      const onPlay = vi.fn();
+      render(<AudioPlayer src="/a.mp3" label="P" onPlay={onPlay} />);
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir P$/));
+      });
+      expect(onPlay).not.toHaveBeenCalled();
+      await act(async () => {
+        fireEvent.click(boton(/^Pausar P$/));
+      });
+      await act(async () => cumplir());
+      expect(onPlay).not.toHaveBeenCalled();
+    });
+
+    it("onPlay se llama una vez por cada inicio efectivo", async () => {
+      const onPlay = vi.fn();
+      render(<AudioPlayer src="/a.mp3" label="P" onPlay={onPlay} />);
+      for (let i = 0; i < 2; i++) {
+        await act(async () => {
+          fireEvent.click(boton(/^Reproducir P$/));
+        });
+        await act(async () => {
+          fireEvent.click(boton(/^Pausar P$/));
+        });
+      }
+      expect(onPlay).toHaveBeenCalledTimes(2);
+    });
+
+    it("tras un error en A, ir a B y volver a A no revive el mensaje", async () => {
+      play.mockRejectedValueOnce(new Error("red"));
+      const { rerender } = render(<AudioPlayer src="/a.mp3" label="P" />);
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir P$/));
+      });
+      expect(screen.getByRole("status").textContent).toBe("No se pudo reproducir");
+      rerender(<AudioPlayer src="/b.mp3" label="P" />);
+      rerender(<AudioPlayer src="/a.mp3" label="P" />);
+      expect(screen.getByRole("status").textContent).toBe("");
+    });
+
+    it("reproducir A, pasar a vacío y volver a A deja Reproducir y libera a los demás", async () => {
+      const { rerender } = render(<AudioPlayer src="/a.mp3" label="Uno" />);
+      render(<AudioPlayer src="/b.mp3" label="Dos" />);
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir Uno$/));
+      });
+      rerender(<AudioPlayer src="" label="Uno" />);
+      rerender(<AudioPlayer src="/a.mp3" label="Uno" />);
+      expect(boton(/^Reproducir Uno$/).getAttribute("aria-pressed")).toBe("false");
+      pause.mockClear();
+      await act(async () => {
+        fireEvent.click(boton(/^Reproducir Dos$/));
+      });
+      expect(pause).not.toHaveBeenCalled();
+      expect(boton(/^Pausar Dos$/)).toBeTruthy();
+    });
   });
 });
