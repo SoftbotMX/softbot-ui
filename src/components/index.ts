@@ -1,5 +1,6 @@
 export { default as Alert } from "./Alert";
 export { default as Autocomplete } from "./Autocomplete";
+export { default as AudioPlayer } from "./AudioPlayer";
 export { default as Avatar, AvatarGroup } from "./Avatar";
 export { default as Badge } from "./Badge";
 export { default as Breadcrumbs } from "./Breadcrumbs";
@@ -56,6 +57,7 @@ export type {
   AutocompleteProps,
 } from "./Autocomplete";
 export type { AvatarRounded, AvatarSize, AvatarTone, Presence, AvatarProps } from "./Avatar";
+export type { AudioPlayerTone, AudioPlayerSize, AudioPlayerProps } from "./AudioPlayer";
 export type { BadgeTone, BadgeLook, BadgeSize, BadgeProps } from "./Badge";
 export type {
   BreadcrumbSize,
