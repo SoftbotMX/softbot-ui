@@ -97,6 +97,7 @@
     @apply whitespace-normal;
 
     font-size: clamp(1.5rem, 7vw, 2rem);
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
 }
