@@ -79,3 +79,62 @@ export const Vertical: Story = {
     </Stats>
   ),
 };
+
+const Cinco = ({ ancho }: { ancho: string }) => (
+  <Stats orientation="responsive" className={`${ancho} bg-base-100 border-base-300 border`}>
+    <StatItem>
+      <StatTitle>Ritmo</StatTitle>
+      <StatValue>65</StatValue>
+      <StatDesc>marcaciones por minuto</StatDesc>
+    </StatItem>
+    <StatItem>
+      <StatTitle>Gasto</StatTitle>
+      <StatValue>$412.50</StatValue>
+      <StatDesc>máximo: $800.00</StatDesc>
+    </StatItem>
+    <StatItem>
+      <StatTitle>Costo por completa</StatTitle>
+      <StatValue>$0.15</StatValue>
+      <StatDesc>USD, lo que reporta el proveedor</StatDesc>
+    </StatItem>
+    <StatItem>
+      <StatTitle>Marcando hasta las</StatTitle>
+      <StatValue>13:00</StatValue>
+      <StatDesc>sigue mañana a las 10:00</StatDesc>
+    </StatItem>
+    <StatItem>
+      <StatTitle>Fecha límite</StatTitle>
+      <StatValue>3 ene</StatValue>
+      <StatDesc>a las 20:00</StatDesc>
+    </StatItem>
+  </Stats>
+);
+
+export const ResponsivoEscritorio: Story = {
+  name: "Responsive · 1440 px",
+  parameters: { layout: "padded" },
+  render: () => <Cinco ancho="w-[1440px]" />,
+};
+
+export const ResponsivoAngosto: Story = {
+  name: "Responsive · 390 px",
+  parameters: { layout: "padded" },
+  render: () => <Cinco ancho="w-[390px]" />,
+};
+
+export const ResponsivoValorLargo: Story = {
+  name: "Responsive · valor con palabras",
+  parameters: { layout: "padded" },
+  render: () => (
+    <Stats orientation="responsive" className="w-[390px] border border-base-300">
+      <StatItem>
+        <StatTitle>Ritmo</StatTitle>
+        <StatValue>65 por minuto</StatValue>
+      </StatItem>
+      <StatItem>
+        <StatTitle>Horario</StatTitle>
+        <StatValue>hasta las 13:00</StatValue>
+      </StatItem>
+    </Stats>
+  ),
+};

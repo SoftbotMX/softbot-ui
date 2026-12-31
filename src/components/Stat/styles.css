@@ -57,3 +57,38 @@
     border-inline-end: none;
   }
 }
+
+/* Se acomoda solo: parte las cifras en renglones cuando no caben, sin desplazamiento
+   horizontal, y deja que título, valor y pie se partan en lugar de cortarse. */
+.stats-responsive {
+  @apply grid w-full overflow-hidden;
+
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+
+  /* stylelint-disable-next-line no-descending-specificity */
+  .stat,
+  .stat:not(:last-child) {
+    @apply min-w-0;
+
+    border: 0;
+    border-block-start: var(--border) dashed color-mix(in oklab, currentColor 10%, #0000);
+    border-inline-start: var(--border) dashed color-mix(in oklab, currentColor 10%, #0000);
+
+    /* los bordes de la primera fila y de la primera columna quedan fuera: los recorta el contenedor */
+    margin-block-start: calc(var(--border) * -1);
+    margin-inline-start: calc(var(--border) * -1);
+  }
+
+  .stat-title,
+  .stat-desc {
+    @apply whitespace-normal;
+  }
+
+  .stat-value {
+    @apply whitespace-normal;
+
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+}

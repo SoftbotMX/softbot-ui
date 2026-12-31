@@ -78,3 +78,80 @@ export const WithLabel: Story = {
     </div>
   ),
 };
+
+const EMBUDO = [
+  { label: "Marcadas", hint: "llamadas que salieron", n: 11500 },
+  { label: "Contestaron", hint: "alguien respondió", n: 4300 },
+  { label: "Aceptaron", hint: "quisieron participar", n: 3100 },
+  { label: "Iniciaron", hint: "oyeron la primera pregunta", n: 2900 },
+];
+const TOTAL = 11500;
+const pct = (n: number) => `${Math.round((n / TOTAL) * 100)}%`;
+const miles = (n: number) => n.toLocaleString("en-US");
+
+export const ConRotulo: Story = {
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="flex w-full max-w-3xl flex-col gap-1">
+      {EMBUDO.map((b) => (
+        <Progress
+          key={b.label}
+          label={b.label}
+          hint={b.hint}
+          value={b.n}
+          max={TOTAL}
+          tone="neutral"
+          thickness={14}
+          valueLabel={
+            <>
+              <strong>{miles(b.n)}</strong> · {pct(b.n)}
+            </>
+          }
+        />
+      ))}
+      <Progress
+        label="Completas"
+        hint="terminaron la encuesta"
+        value={2760}
+        max={TOTAL}
+        tone="accent"
+        thickness={14}
+        valueLabel={
+          <>
+            <strong>2,760</strong> · 24%
+          </>
+        }
+      />
+    </div>
+  ),
+};
+
+export const ConRotuloAngosto: Story = {
+  name: "Con rótulo · 390 px (apilado)",
+  parameters: { layout: "padded" },
+  render: () => (
+    <div className="flex w-[390px] flex-col gap-3">
+      {EMBUDO.slice(0, 2).map((b) => (
+        <Progress
+          key={b.label}
+          label={b.label}
+          hint={b.hint}
+          value={b.n}
+          max={TOTAL}
+          tone="neutral"
+          thickness={14}
+          valueLabel={`${miles(b.n)} · ${pct(b.n)}`}
+        />
+      ))}
+      <Progress
+        label="Completas"
+        hint="terminaron la encuesta"
+        value={2760}
+        max={TOTAL}
+        tone="accent"
+        thickness={14}
+        valueLabel="2,760 · 24%"
+      />
+    </div>
+  ),
+};

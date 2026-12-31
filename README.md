@@ -132,8 +132,8 @@ export default function Demo() {
 - **Data display**
   - `Table`
   - `List`
-  - `Stat` / `Stats`
-  - `Progress`
+  - `Stat` / `Stats` *(`orientation="responsive"` parte las cifras en renglones)*
+  - `Progress` *(con `label`, `hint` y `valueLabel` pinta la fila rótulo · barra · valor)*
   - `RadialProgress`
   - `Status`
   - `Skeleton`
