@@ -138,3 +138,38 @@ export const ResponsivoValorLargo: Story = {
     </Stats>
   ),
 };
+
+const ConFiguras = ({ ancho }: { ancho: string }) => (
+  <Stats orientation="responsive" className={`${ancho} bg-base-100 border-base-300 border`}>
+    <StatItem>
+      <StatFigure icon="phone_in_talk" />
+      <StatTitle>Ritmo</StatTitle>
+      <StatValue>65</StatValue>
+      <StatDesc>marcaciones por minuto</StatDesc>
+    </StatItem>
+    <StatItem>
+      <StatFigure icon="payments" />
+      <StatTitle>Gasto</StatTitle>
+      <StatValue>$412.50</StatValue>
+      <StatDesc>máximo: $800.00</StatDesc>
+    </StatItem>
+    <StatItem>
+      <StatFigure icon="schedule" />
+      <StatTitle>Marcando hasta las</StatTitle>
+      <StatValue>13:00</StatValue>
+      <StatDesc>sigue mañana a las 10:00</StatDesc>
+    </StatItem>
+  </Stats>
+);
+
+export const ResponsivoConFiguras: Story = {
+  name: "Responsive · con figuras · 1440 px",
+  parameters: { layout: "padded" },
+  render: () => <ConFiguras ancho="w-[1440px]" />,
+};
+
+export const ResponsivoConFigurasAngosto: Story = {
+  name: "Responsive · con figuras · 390 px",
+  parameters: { layout: "padded" },
+  render: () => <ConFiguras ancho="w-[390px]" />,
+};

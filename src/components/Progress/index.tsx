@@ -44,6 +44,7 @@ const Progress = (props: ProgressProps) => {
     style,
     "aria-label": ariaLabel,
     "aria-describedby": describedByProp,
+    "aria-labelledby": labelledByProp,
     ...rest
   } = props;
 
@@ -75,18 +76,27 @@ const Progress = (props: ProgressProps) => {
         max={safeMax}
         {...(!isIndeterminate ? { value: safeValue } : {})}
         aria-label={ariaLabel ?? "Progress"}
+        aria-labelledby={labelledByProp}
+        aria-describedby={describedByProp}
         style={{ ...heightStyle, ...style }}
         {...rest}
       />
     );
   }
 
-  // Con rótulo, la barra se nombra por él; un aria-label explícito gana. El pie y el valor
-  // la describen. Un aria-labelledby/aria-describedby pasado a mano se respeta.
+  // Con rótulo, el pie y el valor describen la barra (se suman al aria-describedby del consumidor).
+  // Nombre, por precedencia, y nunca dos a la vez: 1) aria-labelledby del consumidor,
+  // 2) aria-label del consumidor, 3) el rótulo, 4) «Progress» si solo hay valueLabel.
   const described = [describedByProp, hasHint && hintId, hasValue && valueId]
     .filter(Boolean)
     .join(" ");
-  const named = ariaLabel === undefined && hasLabel;
+  const nameProps: { "aria-label"?: string; "aria-labelledby"?: string } = labelledByProp
+    ? { "aria-labelledby": labelledByProp }
+    : ariaLabel !== undefined
+      ? { "aria-label": ariaLabel }
+      : hasLabel
+        ? { "aria-labelledby": labelId }
+        : { "aria-label": "Progress" };
 
   return (
     <div className={clsx("progress-row", rowClassName)}>
@@ -113,8 +123,7 @@ const Progress = (props: ProgressProps) => {
           className={clsx("progress", tone && `progress-${tone}`, className)}
           max={safeMax}
           {...(!isIndeterminate ? { value: safeValue } : {})}
-          aria-label={ariaLabel ?? (hasLabel ? undefined : "Progress")}
-          aria-labelledby={named ? labelId : undefined}
+          {...nameProps}
           aria-describedby={described || undefined}
           style={{ ...heightStyle, ...style }}
           {...rest}

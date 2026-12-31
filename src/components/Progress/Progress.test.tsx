@@ -103,4 +103,36 @@ describe("Progress", () => {
     expect(container.querySelector(".progress-row-sin-valor")).not.toBeNull();
     expect(container.querySelector(".progress-row-sin-rotulo")).toBeNull();
   });
+
+  it("sin rótulo ni valor conserva aria-describedby y aria-labelledby del consumidor", () => {
+    render(
+      <>
+        <span id="ayuda">Ayuda</span>
+        <span id="nombre">Nombre</span>
+        <Progress value={1} aria-describedby="ayuda" aria-labelledby="nombre" />
+      </>,
+    );
+    const barra = screen.getByRole("progressbar");
+    expect(barra.getAttribute("aria-describedby")).toBe("ayuda");
+    expect(barra.getAttribute("aria-labelledby")).toBe("nombre");
+  });
+
+  it("precedencia del nombre con rótulo: labelledby del consumidor > aria-label > rótulo", () => {
+    const { rerender } = render(
+      <Progress value={1} label="R" aria-label="AL" aria-labelledby="otro" />,
+    );
+    let b = screen.getByRole("progressbar", { hidden: true });
+    expect(b.getAttribute("aria-labelledby")).toBe("otro");
+    expect(b.getAttribute("aria-label")).toBeNull();
+
+    rerender(<Progress value={1} label="R" aria-label="AL" />);
+    b = screen.getByRole("progressbar");
+    expect(b.getAttribute("aria-label")).toBe("AL");
+    expect(b.getAttribute("aria-labelledby")).toBeNull();
+
+    rerender(<Progress value={1} label="R" />);
+    b = screen.getByRole("progressbar");
+    expect(b.getAttribute("aria-label")).toBeNull();
+    expect(b.getAttribute("aria-labelledby")).not.toBeNull();
+  });
 });

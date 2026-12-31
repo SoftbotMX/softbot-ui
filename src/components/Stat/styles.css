@@ -81,6 +81,11 @@
     margin-inline-start: calc(var(--border) * -1);
   }
 
+  /* La figura va arriba, a la izquierda, en la misma columna: sin segunda columna que desborde. */
+  .stat-figure {
+    @apply col-start-1 row-span-1 row-start-auto place-self-start;
+  }
+
   .stat-title,
   .stat-desc,
   .stat-actions {
