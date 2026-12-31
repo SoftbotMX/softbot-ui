@@ -57,3 +57,52 @@
     border-inline-end: none;
   }
 }
+
+/* Se acomoda solo: parte las cifras en renglones cuando no caben, sin desplazamiento
+   horizontal, y deja que título, valor y pie se partan en lugar de cortarse. */
+.stats-responsive {
+  @apply grid w-full overflow-hidden;
+
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+
+  /* stylelint-disable-next-line no-descending-specificity */
+  .stat,
+  .stat:not(:last-child) {
+    @apply min-w-0;
+
+    border: 0;
+    border-block-start: var(--border) dashed color-mix(in oklab, currentColor 10%, #0000);
+    border-inline-start: var(--border) dashed color-mix(in oklab, currentColor 10%, #0000);
+    grid-template-columns: minmax(0, 1fr);
+
+    /* los bordes de la primera fila y de la primera columna quedan fuera: los recorta el contenedor */
+    margin-block-start: calc(var(--border) * -1);
+    margin-inline-start: calc(var(--border) * -1);
+  }
+
+  /* La figura va arriba, a la izquierda, en la misma columna: sin segunda columna que desborde. */
+  .stat-figure {
+    @apply col-start-1 row-span-1 row-start-auto place-self-start;
+  }
+
+  .stat-title,
+  .stat-desc,
+  .stat-actions {
+    @apply whitespace-normal;
+
+    overflow-wrap: anywhere;
+  }
+
+  .stat-actions {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .stat-value {
+    @apply whitespace-normal;
+
+    font-size: clamp(1.5rem, 7vw, 2rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+}

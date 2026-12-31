@@ -110,7 +110,7 @@ export type { SelectSize, SelectTone, SelectOption, SelectGroup, SelectProps } f
 export type { SkeletonShape, SkeletonProps } from "./Skeleton";
 export type { SortDir, SmartColumn, SmartTableProps, SmartExpandable } from "./SmartTable/types";
 export type { StackAlign, StackProps } from "./Stack";
-export type { StatsProps, StatProps, SlotProps } from "./Stat";
+export type { StatsOrientation, StatsProps, StatProps, SlotProps } from "./Stat";
 export type { StatusTone, StatusSize, StatusProps } from "./Status";
 export type { StepsOrientation, StepTone, StepItem, StepsProps } from "./Steps";
 export type { SwapProps } from "./Swap";

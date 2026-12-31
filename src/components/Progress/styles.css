@@ -87,6 +87,61 @@
   @apply text-error;
 }
 
+/* Barra con rótulo: rótulo | barra | valor. Se acomoda al ancho del contenedor, no al de la
+   ventana: por debajo de 36rem se apila. */
+.progress-row {
+  container-type: inline-size;
+}
+
+.progress-row-grid {
+  @apply grid items-center gap-x-4 gap-y-1;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  @container (width >= 36rem) {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 9.5rem);
+
+    &.progress-row-sin-rotulo {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 9.5rem);
+    }
+
+    &.progress-row-sin-valor {
+      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    }
+
+    &.progress-row-sin-rotulo.progress-row-sin-valor {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.progress-row-label {
+  @apply flex min-w-0 flex-col;
+}
+
+.progress-row-name {
+  @apply font-bold;
+
+  overflow-wrap: anywhere;
+}
+
+.progress-row-hint {
+  @apply text-base-content/70;
+
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.progress-row-value {
+  @apply tabular-nums;
+
+  overflow-wrap: anywhere;
+
+  @container (width >= 36rem) {
+    text-align: end;
+  }
+}
+
 @keyframes progress {
   50% {
     background-position-x: -115%;

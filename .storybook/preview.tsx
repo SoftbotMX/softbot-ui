@@ -1,5 +1,5 @@
 import type { Preview } from "@storybook/react";
-import "../src/main.css";
+import "./storybook.css";
 import { ThemeProvider, type Theme } from "../src/components/Theme";
 
 export const globalTypes = {

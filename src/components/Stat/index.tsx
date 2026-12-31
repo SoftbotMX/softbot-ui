@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
-export type StatsOrientation = "horizontal" | "vertical";
+export type StatsOrientation = "horizontal" | "vertical" | "responsive";
 
 export interface StatsProps extends React.HTMLAttributes<HTMLDivElement> {
   orientation?: StatsOrientation;
@@ -9,7 +9,12 @@ export interface StatsProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export const Stats = ({ orientation = "horizontal", className, children, ...rest }: StatsProps) => {
-  const orientationCls = orientation === "vertical" ? "stats-vertical" : "stats-horizontal";
+  const orientationCls =
+    orientation === "vertical"
+      ? "stats-vertical"
+      : orientation === "responsive"
+        ? "stats-responsive"
+        : "stats-horizontal";
 
   return (
     <div className={clsx("stats", orientationCls, className)} {...rest}>
