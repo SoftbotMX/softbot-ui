@@ -1,0 +1,6 @@
+/* Entrada de estilos de Storybook: Tailwind completo (como en una app que consume el kit),
+   el CSS del kit y el escaneo de las historias para sus utilidades (`w-80`, `gap-3`…). */
+@import "tailwindcss";
+@import "../src/main.css";
+
+@source "../src";
