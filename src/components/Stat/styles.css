@@ -74,6 +74,7 @@
     border: 0;
     border-block-start: var(--border) dashed color-mix(in oklab, currentColor 10%, #0000);
     border-inline-start: var(--border) dashed color-mix(in oklab, currentColor 10%, #0000);
+    grid-template-columns: minmax(0, 1fr);
 
     /* los bordes de la primera fila y de la primera columna quedan fuera: los recorta el contenedor */
     margin-block-start: calc(var(--border) * -1);
@@ -81,8 +82,15 @@
   }
 
   .stat-title,
-  .stat-desc {
+  .stat-desc,
+  .stat-actions {
     @apply whitespace-normal;
+
+    overflow-wrap: anywhere;
+  }
+
+  .stat-actions {
+    @apply flex flex-wrap gap-2;
   }
 
   .stat-value {

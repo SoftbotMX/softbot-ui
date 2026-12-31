@@ -43,6 +43,7 @@ const Progress = (props: ProgressProps) => {
     className,
     style,
     "aria-label": ariaLabel,
+    "aria-describedby": describedByProp,
     ...rest
   } = props;
 
@@ -82,38 +83,48 @@ const Progress = (props: ProgressProps) => {
 
   // Con rótulo, la barra se nombra por él; un aria-label explícito gana. El pie y el valor
   // la describen. Un aria-labelledby/aria-describedby pasado a mano se respeta.
-  const described = [hasHint && hintId, hasValue && valueId].filter(Boolean).join(" ");
+  const described = [describedByProp, hasHint && hintId, hasValue && valueId]
+    .filter(Boolean)
+    .join(" ");
   const named = ariaLabel === undefined && hasLabel;
 
   return (
     <div className={clsx("progress-row", rowClassName)}>
-      {hasLabel ? (
-        <div className="progress-row-label">
-          <span id={labelId} className="progress-row-name">
-            {label}
-          </span>
-          {hasHint ? (
-            <span id={hintId} className="progress-row-hint">
-              {hint}
+      <div
+        className={clsx(
+          "progress-row-grid",
+          !hasLabel && "progress-row-sin-rotulo",
+          !hasValue && "progress-row-sin-valor",
+        )}
+      >
+        {hasLabel ? (
+          <div className="progress-row-label">
+            <span id={labelId} className="progress-row-name">
+              {label}
             </span>
-          ) : null}
-        </div>
-      ) : null}
-      <progress
-        className={clsx("progress", tone && `progress-${tone}`, className)}
-        max={safeMax}
-        {...(!isIndeterminate ? { value: safeValue } : {})}
-        aria-label={ariaLabel ?? (hasLabel ? undefined : "Progress")}
-        aria-labelledby={named ? labelId : undefined}
-        aria-describedby={described || undefined}
-        style={{ ...heightStyle, ...style }}
-        {...rest}
-      />
-      {hasValue ? (
-        <span id={valueId} className="progress-row-value">
-          {valueLabel}
-        </span>
-      ) : null}
+            {hasHint ? (
+              <span id={hintId} className="progress-row-hint">
+                {hint}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        <progress
+          className={clsx("progress", tone && `progress-${tone}`, className)}
+          max={safeMax}
+          {...(!isIndeterminate ? { value: safeValue } : {})}
+          aria-label={ariaLabel ?? (hasLabel ? undefined : "Progress")}
+          aria-labelledby={named ? labelId : undefined}
+          aria-describedby={described || undefined}
+          style={{ ...heightStyle, ...style }}
+          {...rest}
+        />
+        {hasValue ? (
+          <span id={valueId} className="progress-row-value">
+            {valueLabel}
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 };

@@ -86,6 +86,21 @@ describe("Progress", () => {
     expect(barra.className).toContain("progress-accent");
     expect(barra.className).toContain("w-full");
     expect(barra.style.height).toBe("14px");
-    expect(barra.parentElement?.className).toContain("mi-fila");
+    expect(barra.closest(".progress-row")?.className).toContain("mi-fila");
+  });
+
+  it("conserva el aria-describedby del consumidor junto a los generados", () => {
+    render(<Progress value={1} label="A" valueLabel="1" aria-describedby="otro" />);
+    const ids = screen.getByRole("progressbar").getAttribute("aria-describedby")!.split(" ");
+    expect(ids[0]).toBe("otro");
+    expect(ids).toHaveLength(2);
+  });
+
+  it("marca la fila sin rótulo o sin valor para acomodar las columnas", () => {
+    const { container, rerender } = render(<Progress value={1} valueLabel="1" />);
+    expect(container.querySelector(".progress-row-sin-rotulo")).not.toBeNull();
+    rerender(<Progress value={1} label="A" />);
+    expect(container.querySelector(".progress-row-sin-valor")).not.toBeNull();
+    expect(container.querySelector(".progress-row-sin-rotulo")).toBeNull();
   });
 });
